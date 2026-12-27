@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NoPop Focus Grove</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,Roboto,sans-serif;background:#10231a;color:#eef7ee;padding:calc(14px + env(safe-area-inset-top)) 16px 28px}
+.brand{font-size:12px;letter-spacing:2px;color:#9fe3ae;font-weight:700}.brand b{color:#ffd166}
+h1{margin:2px 0 4px;font-size:30px}.sub{color:#a9c8ae;font-size:14px;margin-bottom:12px}
+.card{background:#17301f;border:1px solid #265034;border-radius:18px;padding:16px;margin-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #265034;background:#10231a;color:#d8f0dc;border-radius:999px;padding:10px 16px;font-size:15px;min-height:48px}
+.chip.on{background:#ffd166;color:#1a1405;border-color:#ffd166;font-weight:700}
+.ringWrap{position:relative;width:min(78vw,320px);margin:6px auto}
+.ringWrap svg{width:100%;height:auto;display:block;transform:rotate(-90deg)}
+.ringBg{fill:none;stroke:#265034;stroke-width:14}.ringFg{fill:none;stroke:#7ed491;stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .4s linear}
+.ringFg.break{stroke:#7fd1ff}
+.centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.phase{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#9fe3ae;font-weight:700}
+.time{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
+.taskLine{color:#a9c8ae;font-size:15px;min-height:20px}
+.tree{font-size:34px;line-height:1;min-height:40px}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{border:0;border-radius:12px;padding:14px 6px;font-size:16px;font-weight:700;min-height:54px;background:#265034;color:#eef7ee}
+.btn.primary{background:#ffd166;color:#1a1405;font-size:18px}
+input,select{width:100%;background:#10231a;color:#fff;border:1px solid #265034;border-radius:12px;padding:12px;font-size:17px;min-height:52px;margin-top:6px}
+label{font-size:12px;letter-spacing:1px;color:#8fb996;text-transform:uppercase}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+.stat b{font-size:28px;display:block;color:#ffd166}.stat span{font-size:12px;color:#a9c8ae}
+.bars{display:flex;align-items:flex-end;gap:8px;height:84px;margin-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#a9c8ae}
+.bar i{display:block;width:100%;background:#7ed491;border-radius:6px 6px 0 0;min-height:3px}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #265034;font-size:16px}
+.toggle input{width:26px;height:26px;min-height:0;margin:0;accent-color:#7ed491}
+h2{font-size:17px;margin:2px 0 10px}.note{font-size:13px;color:#a9c8ae;line-height:1.5}
+.toast{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:#ffd166;color:#1a1405;padding:10px 14px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:82vw}
+.toast.show{opacity:1}.foot{text-align:center;color:#6e9a78;font-size:12px;margin-top:18px;line-height:1.6}
+</style></head><body>
+<div class="brand">NOPOP · <b>AD-FREE GAMES AND APPS</b></div>
+<h1>Focus Grove</h1><div class="sub">Grow a little grove, one gentle focus session at a time. Offline, no ads, no popups.</div>
+
+<div class="card">
+<div class="chips" id="presets"></div>
+<div class="ringWrap">
+<svg viewBox="0 0 200 200"><circle class="ringBg" cx="100" cy="100" r="88"></circle>
+<circle class="ringFg" id="ring" cx="100" cy="100" r="88"></circle></svg>
+<div class="centre"><div class="tree" id="tree">🌱</div><div class="phase" id="phase">Ready</div>
+<div class="time" id="time">25:00</div><div class="taskLine" id="taskLine"></div></div>
+</div>
+<label for="task">What are you focusing on? (optional)</label>
+<input id="task" type="text" placeholder="e.g. Read chapter 4" maxlength="60">
+<div class="btns" style="margin-top:14px">
+<button class="btn" id="reset">Reset</button>
+<button class="btn primary" id="startPause">Start focus</button>
+<button class="btn" id="skip">Skip ›</button></div>
+<p class="note" id="cycleLine" style="text-align:center"></p>
+</div>
+
+<div class="card"><h2>Your grove</h2>
+<div class="stats">
+<div class="stat"><b id="stToday">0</b><span>sessions today</span></div>
+<div class="stat"><b id="stStreak">0</b><span>day streak</span></div>
+<div class="stat"><b id="stTotal">0</b><span>total sessions</span></div>
+</div>
+<div class="bars" id="bars"></div>
+<p class="note" id="gentle">Blank days are just blank — every session counts. No pressure, no guilt.</p>
+</div>
+
+<div class="card"><h2>Session lengths (minutes)</h2>
+<div class="grid3">
+<div><label for="focusMin">Focus</label><input id="focusMin" inputmode="numeric" type="number" min="1" max="180"></div>
+<div><label for="breakMin">Break</label><input id="breakMin" inputmode="numeric" type="number" min="1" max="60"></div>
+<div><label for="longMin">Long break</label><input id="longMin" inputmode="numeric" type="number" min="1" max="90"></div>
+</div>
+<div class="toggle"><span>Gentle chime when a phase ends</span><input type="checkbox" id="optSound"></div>
+<div class="toggle"><span>Vibrate when a phase ends</span><input type="checkbox" id="optVibrate"></div>
+<div class="toggle"><span>Auto-start the next phase</span><input type="checkbox" id="optAuto"></div>
+<p class="note">Keep Focus Grove open (or in the background) for the chime.
+If the app is fully closed, the timer pauses safely and resumes where it left off.</p>
+</div>
+<div class="foot">Private by design: your sessions stay on your device.<br>NoPop by Maximozzilla</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+//PURE-START
+var CYCLES_BEFORE_LONG=4;
+function nextPhase(phase,cycle){
+ // cycle = focus sessions completed in the current set (after finishing one)
+ if(phase==="focus")return cycle%CYCLES_BEFORE_LONG===0?"long":"break";
+ return "focus";
+}
+function fmtTime(sec){sec=Math.max(0,Math.ceil(sec));
+ var m=Math.floor(sec/60),s=sec%60;
+ return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;}
+function dateKey(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function streak(days,today){
+ // days: {dateKey: count}; streak counts back from today (or yesterday if today empty)
+ var d=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ if(!days[dateKey(d)])d.setDate(d.getDate()-1);
+ var n=0;while(days[dateKey(d)]){n++;d.setDate(d.getDate()-1);}return n;
+}
+function treeStage(progress,sessionsToday){
+ if(sessionsToday>=4)return"🌳🌳";
+ if(progress>=0.99||sessionsToday>=2)return"🌳";
+ if(progress>=0.66)return"🌿";
+ if(progress>=0.33)return"🌱";
+ return"🌰";
+}
+//PURE-END
+var $=function(id){return document.getElementById(id)};
+var PRESETS=[{n:"25 / 5",f:25,b:5,l:15},{n:"50 / 10",f:50,b:10,l:20},{n:"15 / 3",f:15,b:3,l:10},{n:"90 / 15",f:90,b:15,l:30}];
+var state={phase:"focus",running:false,endAt:0,remain:25*60,cycle:0,task:""};
+var settings={f:25,b:5,l:15,sound:true,vibrate:true,auto:true};
+var days={};
+try{var s=JSON.parse(localStorage.getItem("fg_settings")||"null");if(s)settings=Object.assign(settings,s);}catch(e){}
+try{days=JSON.parse(localStorage.getItem("fg_days")||"{}")}catch(e){}
+try{var st=JSON.parse(localStorage.getItem("fg_state")||"null");
+ if(st){state=Object.assign(state,st);state.running=false;
+  if(state.endAt>Date.now())state.remain=(state.endAt-Date.now())/1000;
+  state.endAt=0;}}catch(e){}
+function save(){try{localStorage.setItem("fg_settings",JSON.stringify(settings));
+ localStorage.setItem("fg_days",JSON.stringify(days));
+ localStorage.setItem("fg_state",JSON.stringify(state));}catch(e){}}
+function phaseLen(p){return (p==="focus"?settings.f:p==="long"?settings.l:settings.b)*60}
+function toast(m){var t=$("toast");t.textContent=m;t.className="toast show";
+ setTimeout(function(){t.className="toast"},2600)}
+var audio=null;
+function chime(){
+ if(!settings.sound)return;
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  [523.25,659.25,783.99].forEach(function(fr,i){
+   var o=audio.createOscillator(),g=audio.createGain();
+   o.type="sine";o.frequency.value=fr;o.connect(g);g.connect(audio.destination);
+   var t=audio.currentTime+i*0.22;
+   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.04);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);o.start(t);o.stop(t+0.75);});
+ }catch(e){}
+}
+function buzz(){if(settings.vibrate&&navigator.vibrate)navigator.vibrate([120,80,120]);}
+var CIRC=2*Math.PI*88;
+function render(){
+ var total=phaseLen(state.phase);
+ var remain=state.running?Math.max(0,(state.endAt-Date.now())/1000):state.remain;
+ $("time").textContent=fmtTime(remain);
+ $("phase").textContent=state.phase==="focus"?(state.running?"Focusing":"Focus"):
+   state.phase==="long"?"Long break":"Break";
+ var ring=$("ring");ring.style.strokeDasharray=CIRC;
+ ring.style.strokeDashoffset=CIRC*(total?remain/total:0);
+ ring.className.baseVal="ringFg"+(state.phase==="focus"?"":" break");
+ var today=days[dateKey(new Date())]||0;
+ $("tree").textContent=treeStage(total?1-remain/total:0,today);
+ $("taskLine").textContent=state.task||"";
+ $("startPause").textContent=state.running?"Pause":
+   (remain<total?"Resume":state.phase==="focus"?"Start focus":"Start break");
+ $("cycleLine").textContent="Session "+(state.cycle%CYCLES_BEFORE_LONG+1)+" of "+CYCLES_BEFORE_LONG+
+   " · a long break follows session "+CYCLES_BEFORE_LONG;
+ $("stToday").textContent=today;
+ $("stStreak").textContent=streak(days,new Date());
+ $("stTotal").textContent=Object.keys(days).reduce(function(a,k){return a+days[k]},0);
+ var max=1,cols=[];
+ for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);
+  var c=days[dateKey(d)]||0;max=Math.max(max,c);
+  cols.push({c:c,label:"SMTWTFS"[d.getDay()]});}
+ $("bars").innerHTML=cols.map(function(x){
+  return '<div class="bar"><span>'+(x.c||"")+'</span><i style="height:'+Math.max(3,x.c/max*52)+'px"></i><span>'+x.label+"</span></div>"}).join("");
+}
+function tick(){
+ if(state.running&&Date.now()>=state.endAt){finishPhase();return;}
+ render();
+}
+setInterval(tick,250);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)tick();});
+function finishPhase(){
+ var done=state.phase;
+ chime();buzz();
+ if(done==="focus"){
+  state.cycle++;
+  var k=dateKey(new Date());days[k]=(days[k]||0)+1;
+  toast("Session complete — your grove grew 🌳 Time for a break.");
+ }else toast("Break over — ready when you are 🌱");
+ state.phase=nextPhase(done,state.cycle);
+ state.remain=phaseLen(state.phase);
+ state.running=settings.auto;
+ state.endAt=state.running?Date.now()+state.remain*1000:0;
+ save();render();
+}
+$("startPause").onclick=function(){
+ if(state.running){state.remain=Math.max(0,(state.endAt-Date.now())/1000);
+  state.running=false;state.endAt=0;}
+ else{state.task=$("task").value.trim();
+  if(state.remain<=0)state.remain=phaseLen(state.phase);
+  state.endAt=Date.now()+state.remain*1000;state.running=true;
+  if(settings.sound){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+   if(audio.resume)audio.resume();}catch(e){}}}
+ save();render();
+};
+$("reset").onclick=function(){state.running=false;state.endAt=0;
+ state.remain=phaseLen(state.phase);save();render();};
+$("skip").onclick=function(){
+ if(state.phase==="focus"){state.cycle++;}
+ state.phase=nextPhase(state.phase,state.cycle);
+ state.running=false;state.endAt=0;state.remain=phaseLen(state.phase);
+ save();render();toast(state.phase==="focus"?"Back to focus":"Break time");};
+$("task").value=state.task||"";
+$("task").addEventListener("input",function(){state.task=$("task").value.trim();save();render();});
+function buildPresets(){
+ $("presets").innerHTML=PRESETS.map(function(p,i){
+  var on=settings.f===p.f&&settings.b===p.b;
+  return '<button class="chip'+(on?" on":"")+'" data-p="'+i+'">'+p.n+"</button>"}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-p]"),function(b){
+  b.onclick=function(){var p=PRESETS[+b.dataset.p];
+   settings.f=p.f;settings.b=p.b;settings.l=p.l;syncInputs();
+   if(!state.running)state.remain=phaseLen(state.phase);
+   save();buildPresets();render();};});
+}
+function syncInputs(){$("focusMin").value=settings.f;$("breakMin").value=settings.b;
+ $("longMin").value=settings.l;$("optSound").checked=settings.sound;
+ $("optVibrate").checked=settings.vibrate;$("optAuto").checked=settings.auto;}
+[["focusMin","f",1,180],["breakMin","b",1,60],["longMin","l",1,90]].forEach(function(cfg){
+ $(cfg[0]).addEventListener("change",function(){
+  var v=Math.round(+$(cfg[0]).value);
+  if(v>=cfg[2]&&v<=cfg[3]){settings[cfg[1]]=v;
+   if(!state.running)state.remain=phaseLen(state.phase);
+   save();buildPresets();render();}
+  syncInputs();});});
+[["optSound","sound"],["optVibrate","vibrate"],["optAuto","auto"]].forEach(function(cfg){
+ $(cfg[0]).addEventListener("change",function(){settings[cfg[1]]=$(cfg[0]).checked;save();});});
+if(!state.remain||state.remain>phaseLen(state.phase))state.remain=phaseLen(state.phase);
+syncInputs();buildPresets();render();
+</script></body></html>
